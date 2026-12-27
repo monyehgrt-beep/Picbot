@@ -37,3 +37,4 @@ for(let i=0;i<pics.length;i++){try{let r=await fetch(pics[i],{headers:{'User-Age
 });
 }
 start();
+require('http').createServer((req,res)=>{res.end('Bot is alive')}).listen(process.env.PORT || 10000)
