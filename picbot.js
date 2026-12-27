@@ -3,14 +3,6 @@ const pino=require('pino'); const fs=require('fs');
 async function getRealPhotos(query,count){
 let q=query.toLowerCase().trim();
 let fetchTimeout=async(u,o,t)=>{let c=new AbortController();let id=setTimeout(()=>c.abort(),t||3500);try{let r=await fetch(u,{...o,signal:c.signal});
-if(!sock.authState.creds.registered){
-  setTimeout(async()=>{
-    try{
-      const code = await sock.requestPairingCode("2349125734722");
-      console.log("PAIRING CODE: "+code);
-    }catch(e){ console.log("PAIRING FAIL "+e.message) }
-  }, 3000);
-}
 clearTimeout(id);return r;}catch(e){clearTimeout(id);throw e;}};
 let jobs=[];
 jobs.push((async()=>{try{let u='https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrnamespace=0&gsrlimit=5&prop=pageimages&piprop=original&pilimit=5';let r=await fetchTimeout(u,{},3500);let d=await r.json();let out=[];let p=d.query?.pages||{};for(let k in p){if(p[k].original)out.push(p[k].original.source);}return out;}catch(e){return []}})());
@@ -28,7 +20,7 @@ async function start(){
 let {state,saveCreds}=await useMultiFileAuthState('auth_info_pic');
 let sock=makeWASocket({auth:state,logger:pino({level:'silent'}),browser:['PicBot','Chrome','1.0'], printQRInTerminal:false});
 sock.ev.on('creds.update',saveCreds);
-sock.ev.on('connection.update',u=>{if(u.connection==='open')console.log('PIC BOT STATUS: open');if(u.qr)console.log('SCAN QR:',u.qr);});
+sock.ev.on('connection.update',async u=>{if(u.connection==='open')console.log('PIC BOT STATUS: open');if(u.qr && !state.creds.registered){try{const code=await sock.requestPairingCode("2349125734722");console.log('PAIRING CODE: '+code);}catch(e){console.log('PAIRING FAIL '+e.message)}}});
 sock.ev.on('messages.upsert',async m=>{
 let msg=m.messages[0];if(!msg.message||msg.key.fromMe)return;
 let text=msg.message.conversation||msg.message.extendedTextMessage?.text||'';let from=msg.key.remoteJid;
