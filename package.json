@@ -1,0 +1,1 @@
+{"name":"picbot","version":"1.0.0","main":"picbot.js","scripts":{"start":"node picbot.js"},"dependencies":{"@whiskeysockets/baileys":"^6.7.0","pino":"^9.0.0"}}
