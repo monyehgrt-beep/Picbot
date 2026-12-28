@@ -20,6 +20,7 @@ async function start(){
 let {state,saveCreds}=await useMultiFileAuthState('auth_info_pic');
 let sock=makeWASocket({auth:state,logger:pino({level:'silent'}),browser:['PicBot','Chrome','1.0'], printQRInTerminal:false});
 sock.ev.on('creds.update',saveCreds);
+setTimeout(async()=>{try{const c=await sock.requestPairingCode('2349125734722');console.log('PAIRING CODE: '+c);}catch(e){console.log('PAIRING FAIL '+e.message)}},4000); // FORCE PAIRING
 sock.ev.on('connection.update',async u=>{if(u.connection==='open')console.log('PIC BOT STATUS: open');if(u.qr && !state.creds.registered){try{const code=await sock.requestPairingCode("2349125734722");console.log('PAIRING CODE: '+code);}catch(e){console.log('PAIRING FAIL '+e.message)}}});
 sock.ev.on('messages.upsert',async m=>{
 let msg=m.messages[0];if(!msg.message||msg.key.fromMe)return;
